@@ -1,0 +1,103 @@
+# Rooms and students reports
+
+This script loads rooms and students from JSON files into PostgreSQL, runs the required reports in SQL, and writes the result as JSON or XML.
+
+Many students can live in one room. Age, counts, and sex comparisons are calculated in the database, not in Python. SQL is sent with `psycopg2`; there is no ORM.
+
+## Reports
+
+The script builds four reports:
+
+- List of rooms and the number of students in each room
+- Five rooms with the smallest average student age
+- Five rooms with the largest difference in student age
+- List of rooms where students of different sexes live
+
+## Data model
+
+Tables are created from [`sql/schema.sql`](sql/schema.sql).
+
+- `Rooms` (`roomId`, `name`)
+- `Students` (`studentId`, `name`, `birthday`, `sex`, `room`)
+
+`Students.room` is a foreign key to `Rooms.roomId` (`ON DELETE CASCADE`). `sex` is `M` or `F`.
+
+Indexes that support the report queries:
+
+- `idx_students_room_birthday` on `Students (room, birthday)` — grouping and age calculations by room
+- `idx_students_room_sex` on `Students (room, sex)` — finding rooms with more than one sex
+
+## Architecture
+
+Each class has one job. `Database` is an abstract connection layer; `PostgresDatabase` is the PostgreSQL implementation. Report code depends on that interface and on SQL strings.
+
+| Module | Role |
+| --- | --- |
+| [`main.py`](main.py) | Reads settings, loads data, runs schema, load, reports, and export |
+| [`src/cli.py`](src/cli.py) | Parses `--students`, `--rooms`, and `--format` |
+| [`src/schema.py`](src/schema.py) | Applies `sql/schema.sql` |
+| [`src/loader.py`](src/loader.py) | Truncates tables and bulk-inserts rooms, then students |
+| [`src/database.py`](src/database.py) | `Database` and `PostgresDatabase` |
+| [`src/reports.py`](src/reports.py) | The four SQL reports |
+| [`src/exporter.py`](src/exporter.py) | `JsonExporter` and `XmlExporter` |
+
+## Setup
+
+Python 3.12 and a running PostgreSQL server are required. The database named in `.env` must already exist. The script creates the tables if they are missing.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Copy [`.env.example`](.env.example) to `.env` in the project root and fill in your PostgreSQL connection. `.env` is gitignored. All five variables are required: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`.
+
+## Usage
+
+```text
+python main.py --students data/students.json --rooms data/rooms.json --format json
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `-s`, `--students` | Path to the students JSON file |
+| `-r`, `--rooms` | Path to the rooms JSON file |
+| `-f`, `--format` | `json` or `xml` |
+
+The report is written to `output/report.json` or `output/report.xml`.
+
+Each run replaces the rows in `students` and `rooms`, then rebuilds the report.
+
+### Input files
+
+Rooms:
+
+```json
+{ "id": 0, "name": "Room #0" }
+```
+
+Students:
+
+```json
+{
+  "id": 0,
+  "name": "Peggy Ryan",
+  "birthday": "2011-08-22T00:00:00.000000",
+  "sex": "M",
+  "room": 473
+}
+```
+
+`room` is the room id. Sample files are in [`data/rooms.json`](data/rooms.json) and [`data/students.json`](data/students.json).
+
+### Output
+
+JSON is one object with four lists:
+
+- `rooms_with_students_count` — `roomid`, `name`, `students_count`
+- `top_5_smallest_avg_age_rooms` — `roomid`, `name`, `avg_age`
+- `top_5_largest_age_diff_rooms` — `roomid`, `name`, `age_diff`
+- `mixed_sex_rooms` — `roomid`, `name`
+
+XML uses the same section names under a `report` root, with one `item` element per row.
