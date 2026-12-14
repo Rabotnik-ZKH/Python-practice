@@ -7,24 +7,24 @@ class RoomReports:
 
     def get_rooms_with_students_count(self) -> list[dict[str, Any]]:
         query = """ SELECT
-                        r.roomid,
+                        r.room_id,
                         r.name,
-                        COUNT(s.studentid) AS students_count
+                        COUNT(s.student_id) AS students_count
                     FROM rooms r
-                    LEFT JOIN students s ON r.roomid = s.room
-                    GROUP BY r.roomid, r.name
-                    ORDER BY r.roomid
+                    LEFT JOIN students s ON r.room_id = s.room_id
+                    GROUP BY r.room_id, r.name
+                    ORDER BY r.room_id
                 """
         return self._db.fetch_all(query)
 
     def get_top_5_smallest_rooms_by_avg_students_age(self) -> list[dict[str, Any]]:
         query = """ SELECT
-                        r.roomId,
+                        r.room_id,
                         r.name,
                         ROUND(AVG(CURRENT_DATE - s.birthday)::numeric, 2) AS avg_age_days
                     FROM rooms r
-                    JOIN students s ON r.roomId = s.room
-                    GROUP BY r.roomId, r.name
+                    JOIN students s ON r.room_id = s.room_id
+                    GROUP BY r.room_id, r.name
                     ORDER BY avg_age_days ASC
                     LIMIT 5;
                 """
@@ -32,22 +32,22 @@ class RoomReports:
 
     def get_top_5_largest_age_diff_rooms(self) -> list[dict[str, Any]]:
         query = """ SELECT
-                        r.roomId,
+                        r.room_id,
                         r.name,
                         (MAX(s.birthday) - MIN(s.birthday)) AS age_diff_days
                     FROM rooms r
-                    JOIN students s ON r.roomId = s.room
-                    GROUP BY r.roomId, r.name
+                    JOIN students s ON r.room_id = s.room_id
+                    GROUP BY r.room_id, r.name
                     ORDER BY age_diff_days DESC
                     LIMIT 5;
                 """
         return self._db.fetch_all(query)
 
     def get_mixed_sex_rooms(self) -> list[dict[str, Any]]:
-        query = """ SELECT r.roomId, r.name
+        query = """ SELECT r.room_id, r.name
                     FROM rooms r
-                    JOIN students s ON r.roomId = s.room
-                    GROUP BY r.roomId, r.name
+                    JOIN students s ON r.room_id = s.room_id
+                    GROUP BY r.room_id, r.name
                     HAVING COUNT(DISTINCT s.sex) > 1
                 """
         return self._db.fetch_all(query)

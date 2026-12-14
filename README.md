@@ -17,15 +17,17 @@ The script builds four reports:
 
 Tables are created from [`sql/schema.sql`](sql/schema.sql).
 
-- `Rooms` (`roomId`, `name`)
-- `Students` (`studentId`, `name`, `birthday`, `sex`, `room`)
+- `rooms` (`room_id`, `name`)
+- `students` (`student_id`, `name`, `birthday`, `sex`, `room_id`)
 
-`Students.room` is a foreign key to `Rooms.roomId` (`ON DELETE CASCADE`). `sex` is `M` or `F`.
+`students.room_id` is a foreign key to `rooms.room_id` (`ON DELETE CASCADE`). `sex` is `M` or `F`.
 
-Indexes that support the report queries:
+Table and column names are lowercase snake_case. Each run drops and recreates the tables from [`sql/schema.sql`](sql/schema.sql), so an existing database picks up renamed columns. The JSON input files keep their own field names (`id`, `room`); the loader maps those onto `room_id` and `student_id`.
 
-- `idx_students_room_birthday` on `Students (room, birthday)` — grouping and age calculations by room
-- `idx_students_room_sex` on `Students (room, sex)` — finding rooms with more than one sex
+Indexes that support the report queries live in [`sql/indexes.sql`](sql/indexes.sql). Each run drops them with [`sql/drop_indexes.sql`](sql/drop_indexes.sql) before the load, then creates them again after the rows are inserted. Building the indexes once after the data is in is cheaper than updating them on every inserted row. Primary keys and the foreign key stay on the tables during the load.
+
+- `idx_students_room_birthday` on `students (room_id, birthday)` — grouping and age calculations by room
+- `idx_students_room_inc_sex` on `students (room_id) INCLUDE (sex)` — finding rooms with more than one sex
 
 ## Architecture
 
@@ -33,17 +35,19 @@ Each class has one job. `Database` is an abstract connection layer; `PostgresDat
 
 | Module | Role |
 | --- | --- |
-| [`main.py`](main.py) | Reads settings, loads data, runs schema, load, reports, and export |
-| [`src/cli.py`](src/cli.py) | Parses `--students`, `--rooms`, and `--format` |
-| [`src/schema.py`](src/schema.py) | Applies `sql/schema.sql` |
+| [`main.py`](main.py) | Runs the sequence: parse arguments, create tables, drop indexes, load data, create indexes, run reports, and export |
+| [`src/cli.py`](src/cli.py) | Parses `--students`, `--rooms`, `--format`, and `--debug` |
+| [`src/reader.py`](src/reader.py) | Reads the rooms and students JSON files |
+| [`src/settings.py`](src/settings.py) | Loads `.env` and the five database variables |
+| [`src/schema.py`](src/schema.py) | Applies `sql/schema.sql`, `sql/drop_indexes.sql`, and `sql/indexes.sql` |
 | [`src/loader.py`](src/loader.py) | Truncates tables and bulk-inserts rooms, then students |
 | [`src/database.py`](src/database.py) | `Database` and `PostgresDatabase` |
 | [`src/reports.py`](src/reports.py) | The four SQL reports |
-| [`src/exporter.py`](src/exporter.py) | `JsonExporter` and `XmlExporter` |
+| [`src/exporter.py`](src/exporter.py) | `JsonExporter`, `XmlExporter`, the format names the CLI accepts, and writing `output/report.{format}` |
 
 ## Setup
 
-Python 3.12 and a running PostgreSQL server are required. The database named in `.env` must already exist. The script creates the tables if they are missing.
+Python 3.12 and a running PostgreSQL server are required. The database named in `.env` must already exist. The script drops and recreates `rooms` and `students` on each run.
 
 ```powershell
 python -m venv .venv
@@ -64,10 +68,11 @@ python main.py --students data/students.json --rooms data/rooms.json --format js
 | `-s`, `--students` | Path to the students JSON file |
 | `-r`, `--rooms` | Path to the rooms JSON file |
 | `-f`, `--format` | `json` or `xml` |
+| `--debug` | Log SQL queries. Without this flag the log level stays at info |
 
 The report is written to `output/report.json` or `output/report.xml`.
 
-Each run replaces the rows in `students` and `rooms`, then rebuilds the report.
+Each run recreates `rooms` and `students`, drops the report indexes, replaces the rows, recreates the indexes, then rebuilds the report.
 
 ### Input files
 
@@ -95,9 +100,9 @@ Students:
 
 JSON is one object with four lists:
 
-- `rooms_with_students_count` — `roomid`, `name`, `students_count`
-- `top_5_smallest_avg_age_rooms` — `roomid`, `name`, `avg_age`
-- `top_5_largest_age_diff_rooms` — `roomid`, `name`, `age_diff`
-- `mixed_sex_rooms` — `roomid`, `name`
+- `rooms_with_students_count` — `room_id`, `name`, `students_count`
+- `top_5_smallest_avg_age_rooms` — `room_id`, `name`, `avg_age`
+- `top_5_largest_age_diff_rooms` — `room_id`, `name`, `age_diff`
+- `mixed_sex_rooms` — `room_id`, `name`
 
 XML uses the same section names under a `report` root, with one `item` element per row.

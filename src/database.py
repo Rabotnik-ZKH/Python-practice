@@ -72,13 +72,9 @@ class PostgresDatabase(Database):
 
     def execute_script(self, filepath: str | Path) -> None:
         sql_script = Path(filepath).read_text(encoding="utf-8")
-        try:
+        with self.transaction():
             with self._conn.cursor() as cur:
                 cur.execute(sql_script)
-            self._conn.commit()
-        except Exception:
-            self._conn.rollback()
-            raise
 
     def execute(self, query: str) -> None:
         with self._conn.cursor() as cur:
@@ -94,5 +90,5 @@ class PostgresDatabase(Database):
         with self._conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute(query)
             rows = cur.fetchall()
-            logging.info(f"Executed query: {query} and fetched {len(rows)} rows")
+            logging.debug(f"Executed query: {query} and fetched {len(rows)} rows")
             return [dict(row) for row in rows]

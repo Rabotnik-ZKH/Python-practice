@@ -1,24 +1,19 @@
-CREATE TABLE IF NOT EXISTS Rooms(
-    roomId int primary key,
+DROP TABLE IF EXISTS students;
+DROP TABLE IF EXISTS rooms;
+
+CREATE TABLE rooms(
+    room_id int primary key,
     name varchar(50) not null
 );
 
-CREATE TABLE IF NOT EXISTS Students(
-    studentId int primary key,
+CREATE TABLE students(
+    student_id int primary key,
     name varchar(100) not null,
     birthday date not null,
     sex char(1) not null check (sex IN ('M', 'F')),
-    room int not null,
+    room_id int not null,
     Constraint fk_students_room
-    Foreign key (room)
-    References Rooms(roomId)
+    Foreign key (room_id)
+    References rooms(room_id)
     On delete cascade
 );
-
-CREATE INDEX IF NOT EXISTS idx_students_room_birthday
-    ON Students(room, birthday);
-
-CREATE INDEX IF NOT EXISTS idx_students_room_sex
-    ON Students(room, sex);
-
-
