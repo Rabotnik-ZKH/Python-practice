@@ -52,3 +52,8 @@ class XmlExporter(Exporter):
 
         tree = ET.ElementTree(root)
         tree.write(path, encoding="utf-8", xml_declaration=True)
+
+EXPORTERS: dict[str, type[Exporter]] = {
+    "json": JsonExporter,
+    "xml": XmlExporter,
+}

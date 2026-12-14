@@ -5,7 +5,7 @@ import logging
 from pathlib import Path
 from dotenv import load_dotenv
 
-from src.exporter import JsonExporter, XmlExporter, Exporter
+from src.exporter import EXPORTERS
 from src.cli import Cli
 from src.loader import DataLoader
 from src.database import PostgresDatabase
@@ -13,11 +13,6 @@ from src.reports import RoomReports
 from src.schema import Schema
 
 ROOT = Path(__file__).resolve().parent
-
-EXPORTERS: dict[str, type[Exporter]] = {
-    "json": JsonExporter,
-    "xml": XmlExporter,
-}
 
 DB_ENV_VARS = ("DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD")
 

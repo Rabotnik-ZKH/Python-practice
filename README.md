@@ -41,7 +41,7 @@ Each class has one job. `Database` is an abstract connection layer; `PostgresDat
 | [`src/loader.py`](src/loader.py) | Truncates tables and bulk-inserts rooms, then students |
 | [`src/database.py`](src/database.py) | `Database` and `PostgresDatabase` |
 | [`src/reports.py`](src/reports.py) | The four SQL reports |
-| [`src/exporter.py`](src/exporter.py) | `JsonExporter` and `XmlExporter` |
+| [`src/exporter.py`](src/exporter.py) | `JsonExporter`, `XmlExporter`, and the format names the CLI accepts |
 
 ## Setup
 

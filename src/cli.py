@@ -2,6 +2,8 @@ import argparse
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.exporter import EXPORTERS
+
 @dataclass(frozen=True)
 class CLIArgs:
     students_path: Path
@@ -29,9 +31,9 @@ class Cli:
         parser.add_argument(
             "-f", "--format",
             required=True,
-            choices=["json", "xml"],
+            choices=list(EXPORTERS),
             type=str.lower,
-            help="Output format (json or xml)"
+            help=f"Output format ({' or '.join(EXPORTERS)})"
         )
 
         args = parser.parse_args()
