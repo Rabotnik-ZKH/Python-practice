@@ -35,13 +35,15 @@ Each class has one job. `Database` is an abstract connection layer; `PostgresDat
 
 | Module | Role |
 | --- | --- |
-| [`main.py`](main.py) | Reads settings, creates tables, drops indexes, loads data, creates indexes, runs reports, and exports |
+| [`main.py`](main.py) | Runs the sequence: parse arguments, create tables, drop indexes, load data, create indexes, run reports, and export |
 | [`src/cli.py`](src/cli.py) | Parses `--students`, `--rooms`, and `--format` |
+| [`src/reader.py`](src/reader.py) | Reads the rooms and students JSON files |
+| [`src/settings.py`](src/settings.py) | Loads `.env` and the five database variables |
 | [`src/schema.py`](src/schema.py) | Applies `sql/schema.sql`, `sql/drop_indexes.sql`, and `sql/indexes.sql` |
 | [`src/loader.py`](src/loader.py) | Truncates tables and bulk-inserts rooms, then students |
 | [`src/database.py`](src/database.py) | `Database` and `PostgresDatabase` |
 | [`src/reports.py`](src/reports.py) | The four SQL reports |
-| [`src/exporter.py`](src/exporter.py) | `JsonExporter`, `XmlExporter`, and the format names the CLI accepts |
+| [`src/exporter.py`](src/exporter.py) | `JsonExporter`, `XmlExporter`, the format names the CLI accepts, and writing `output/report.{format}` |
 
 ## Setup
 

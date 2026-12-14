@@ -57,3 +57,13 @@ EXPORTERS: dict[str, type[Exporter]] = {
     "json": JsonExporter,
     "xml": XmlExporter,
 }
+
+def export_report(
+    data: dict[str, list[dict[str, Any]]],
+    output_format: str,
+    output_dir: str | Path,
+) -> Path:
+    exporter = EXPORTERS[output_format]()
+    output_file = Path(output_dir) / f"report.{output_format}"
+    exporter.export(data, output_file)
+    return output_file
