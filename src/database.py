@@ -90,5 +90,5 @@ class PostgresDatabase(Database):
         with self._conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute(query)
             rows = cur.fetchall()
-            logging.info(f"Executed query: {query} and fetched {len(rows)} rows")
+            logging.debug(f"Executed query: {query} and fetched {len(rows)} rows")
             return [dict(row) for row in rows]

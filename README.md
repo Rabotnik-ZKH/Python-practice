@@ -36,7 +36,7 @@ Each class has one job. `Database` is an abstract connection layer; `PostgresDat
 | Module | Role |
 | --- | --- |
 | [`main.py`](main.py) | Runs the sequence: parse arguments, create tables, drop indexes, load data, create indexes, run reports, and export |
-| [`src/cli.py`](src/cli.py) | Parses `--students`, `--rooms`, and `--format` |
+| [`src/cli.py`](src/cli.py) | Parses `--students`, `--rooms`, `--format`, and `--debug` |
 | [`src/reader.py`](src/reader.py) | Reads the rooms and students JSON files |
 | [`src/settings.py`](src/settings.py) | Loads `.env` and the five database variables |
 | [`src/schema.py`](src/schema.py) | Applies `sql/schema.sql`, `sql/drop_indexes.sql`, and `sql/indexes.sql` |
@@ -68,6 +68,7 @@ python main.py --students data/students.json --rooms data/rooms.json --format js
 | `-s`, `--students` | Path to the students JSON file |
 | `-r`, `--rooms` | Path to the rooms JSON file |
 | `-f`, `--format` | `json` or `xml` |
+| `--debug` | Log SQL queries. Without this flag the log level stays at info |
 
 The report is written to `output/report.json` or `output/report.xml`.
 

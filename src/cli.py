@@ -9,6 +9,7 @@ class CLIArgs:
     students_path: Path
     rooms_path: Path
     output_format: str
+    debug: bool
 
 class Cli:
 
@@ -35,6 +36,11 @@ class Cli:
             type=str.lower,
             help=f"Output format ({' or '.join(EXPORTERS)})"
         )
+        parser.add_argument(
+            "--debug",
+            action="store_true",
+            help="Log SQL queries"
+        )
 
         args = parser.parse_args()
         self._validate_files(args.students, args.rooms)
@@ -43,6 +49,7 @@ class Cli:
             students_path=args.students,
             rooms_path=args.rooms,
             output_format=args.format,
+            debug=args.debug,
         )
 
     @staticmethod

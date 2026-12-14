@@ -14,11 +14,11 @@ from src.settings import require_db_settings
 ROOT = Path(__file__).resolve().parent
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO)
+    args = Cli().parse()
+
+    logging.basicConfig(level=logging.DEBUG if args.debug else logging.INFO)
 
     logging.info("Starting the application")
-
-    args = Cli().parse()
 
     room_records = read_json(args.rooms_path)
     student_records = read_json(args.students_path)
