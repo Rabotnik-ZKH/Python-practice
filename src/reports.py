@@ -21,11 +21,11 @@ class RoomReports:
         query = """ SELECT
                         r.room_id,
                         r.name,
-                        ROUND(AVG(CURRENT_DATE - s.birthday)::numeric, 2) AS avg_age_days
+                        ROUND((AVG(CURRENT_DATE - s.birthday) / 365.25)::numeric, 2) AS avg_age
                     FROM rooms r
                     JOIN students s ON r.room_id = s.room_id
                     GROUP BY r.room_id, r.name
-                    ORDER BY avg_age_days ASC
+                    ORDER BY AVG(CURRENT_DATE - s.birthday) ASC
                     LIMIT 5;
                 """
         return self._db.fetch_all(query)
@@ -34,11 +34,11 @@ class RoomReports:
         query = """ SELECT
                         r.room_id,
                         r.name,
-                        (MAX(s.birthday) - MIN(s.birthday)) AS age_diff_days
+                        ROUND(((MAX(s.birthday) - MIN(s.birthday)) / 365.25)::numeric, 2) AS age_diff
                     FROM rooms r
                     JOIN students s ON r.room_id = s.room_id
                     GROUP BY r.room_id, r.name
-                    ORDER BY age_diff_days DESC
+                    ORDER BY (MAX(s.birthday) - MIN(s.birthday)) DESC
                     LIMIT 5;
                 """
         return self._db.fetch_all(query)
