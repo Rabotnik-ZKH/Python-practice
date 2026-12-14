@@ -19,10 +19,10 @@ class DataLoader:
         with self._db.transaction():
             self._db.execute("TRUNCATE TABLE students, rooms;")
             self._db.execute_bulk_insert(
-                "INSERT INTO rooms (roomId, name) VALUES %s",
+                "INSERT INTO rooms (room_id, name) VALUES %s",
                 room_values,
             )
             self._db.execute_bulk_insert(
-                "INSERT INTO students (studentId, name, birthday, sex, room) VALUES %s",
+                "INSERT INTO students (student_id, name, birthday, sex, room_id) VALUES %s",
                 student_values,
             )
