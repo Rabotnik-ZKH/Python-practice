@@ -22,10 +22,10 @@ Tables are created from [`sql/schema.sql`](sql/schema.sql).
 
 `Students.room` is a foreign key to `Rooms.roomId` (`ON DELETE CASCADE`). `sex` is `M` or `F`.
 
-Indexes that support the report queries:
+Indexes that support the report queries live in [`sql/indexes.sql`](sql/indexes.sql). Each run drops them with [`sql/drop_indexes.sql`](sql/drop_indexes.sql) before the load, then creates them again after the rows are inserted. Building the indexes once after the data is in is cheaper than updating them on every inserted row. Primary keys and the foreign key stay on the tables during the load.
 
 - `idx_students_room_birthday` on `Students (room, birthday)` — grouping and age calculations by room
-- `idx_students_room_sex` on `Students (room, sex)` — finding rooms with more than one sex
+- `idx_students_room_inc_sex` on `Students (room) INCLUDE (sex)` — finding rooms with more than one sex
 
 ## Architecture
 
@@ -33,9 +33,9 @@ Each class has one job. `Database` is an abstract connection layer; `PostgresDat
 
 | Module | Role |
 | --- | --- |
-| [`main.py`](main.py) | Reads settings, loads data, runs schema, load, reports, and export |
+| [`main.py`](main.py) | Reads settings, creates tables, drops indexes, loads data, creates indexes, runs reports, and exports |
 | [`src/cli.py`](src/cli.py) | Parses `--students`, `--rooms`, and `--format` |
-| [`src/schema.py`](src/schema.py) | Applies `sql/schema.sql` |
+| [`src/schema.py`](src/schema.py) | Applies `sql/schema.sql`, `sql/drop_indexes.sql`, and `sql/indexes.sql` |
 | [`src/loader.py`](src/loader.py) | Truncates tables and bulk-inserts rooms, then students |
 | [`src/database.py`](src/database.py) | `Database` and `PostgresDatabase` |
 | [`src/reports.py`](src/reports.py) | The four SQL reports |
@@ -67,7 +67,7 @@ python main.py --students data/students.json --rooms data/rooms.json --format js
 
 The report is written to `output/report.json` or `output/report.xml`.
 
-Each run replaces the rows in `students` and `rooms`, then rebuilds the report.
+Each run creates the tables if they are missing, drops the report indexes, replaces the rows in `students` and `rooms`, recreates the indexes, then rebuilds the report.
 
 ### Input files
 

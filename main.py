@@ -61,7 +61,9 @@ def main() -> None:
         schema = Schema(db)
 
         schema.init_schema(ROOT / "sql" / "schema.sql")
+        schema.drop_indexes(ROOT / "sql" / "drop_indexes.sql")
         loader.reload(room_records, student_records)
+        schema.create_indexes(ROOT / "sql" / "indexes.sql")
 
         reports = room_reports.collect_all_reports()
 
