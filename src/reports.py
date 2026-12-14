@@ -21,25 +21,25 @@ class RoomReports:
         query = """ SELECT
                         r.roomId,
                         r.name,
-                        ROUND(AVG(EXTRACT(YEAR FROM AGE(CURRENT_DATE, s.birthday)))::numeric, 2) AS avg_age
+                        ROUND(AVG(CURRENT_DATE - s.birthday)::numeric, 2) AS avg_age_days
                     FROM rooms r
                     JOIN students s ON r.roomId = s.room
                     GROUP BY r.roomId, r.name
-                    ORDER BY avg_age ASC
+                    ORDER BY avg_age_days ASC
                     LIMIT 5;
                 """
         return self._db.fetch_all(query)
 
     def get_top_5_largest_age_diff_rooms(self) -> list[dict[str, Any]]:
         query = """ SELECT
-                        r.roomid,
+                        r.roomId,
                         r.name,
-                        EXTRACT(YEAR FROM AGE(MAX(s.birthday), MIN(s.birthday))) AS age_diff
+                        (MAX(s.birthday) - MIN(s.birthday)) AS age_diff_days
                     FROM rooms r
-                    JOIN students s ON s.room = r.roomid
-                    GROUP BY r.roomid, r.name
-                    ORDER BY age_diff DESC, r.roomid
-                    LIMIT 5
+                    JOIN students s ON r.roomId = s.room
+                    GROUP BY r.roomId, r.name
+                    ORDER BY age_diff_days DESC
+                    LIMIT 5;
                 """
         return self._db.fetch_all(query)
 
